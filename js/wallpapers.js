@@ -7,6 +7,18 @@ document.getElementById("wallpaperGallery");
 const background =
 document.getElementById("background");
 
+const cachedWallpaper =
+    localStorage.getItem(
+        "activeWallpaperImage"
+    );
+
+if (cachedWallpaper) {
+
+    background.style.backgroundImage =
+        `url(${cachedWallpaper})`;
+
+}
+
 const resetWallpaperButton =
 document.getElementById(
     "resetWallpaperButton"
@@ -35,71 +47,16 @@ wallpaperInput.addEventListener(
 
             img.onload = () => {
 
-                let width =
-                    img.width;
-
-                let height =
-                    img.height;
-
-                const isPng =
-                    file.type ===
-                    "image/png";
-
-                const sizeMB =
-                    file.size /
-                    (1024 * 1024);
-
-                let quality =
-                    1.0;
-
-                let maxWidth =
-                    width;
-
-                if (isPng) {
-
-                    quality = 0.95;
-
-                }
-
-                if (sizeMB > 5) {
-
-                    quality = 0.90;
-
-                }
-
-                if (sizeMB > 10) {
-
-                    quality = 0.85;
-
-                    maxWidth = 2560;
-
-                }
-
-                if (width > maxWidth) {
-
-                    const ratio =
-                        maxWidth / width;
-
-                    width =
-                        maxWidth;
-
-                    height =
-                        Math.round(
-                            height * ratio
-                        );
-
-                }
-
                 const canvas =
                     document.createElement(
                         "canvas"
                     );
 
                 canvas.width =
-                    width;
+                    img.width;
 
                 canvas.height =
-                    height;
+                    img.height;
 
                 const ctx =
                     canvas.getContext(
@@ -109,15 +66,13 @@ wallpaperInput.addEventListener(
                 ctx.drawImage(
                     img,
                     0,
-                    0,
-                    width,
-                    height
+                    0
                 );
 
                 const image =
                     canvas.toDataURL(
                         "image/jpeg",
-                        quality
+                        0.95
                     );
 
                 const wallpaperId =
@@ -146,6 +101,11 @@ wallpaperInput.addEventListener(
                 setActiveWallpaper(
                     wallpaperId
                 );
+
+		localStorage.setItem(
+		    "activeWallpaperImage",
+		    image
+		);
 
                 renderThumbnail(
                     wallpaperId,
@@ -239,6 +199,10 @@ function renderThumbnail(
                     "activeWallpaper"
                 );
 
+		localStorage.removeItem(
+  		  "activeWallpaperImage"
+		);
+
             }
 
             deleteWallpaper(id);
@@ -273,6 +237,10 @@ function renderThumbnail(
 
             setActiveWallpaper(id);
             updateWallpaperUsage(id);
+	    localStorage.setItem(
+ 	       "activeWallpaperImage",
+	        image
+	    );
             wallpaperGallery.prepend(
                 card
             );
@@ -296,6 +264,10 @@ resetWallpaperButton.addEventListener(
         localStorage.removeItem(
             "activeWallpaper"
         );
+
+	localStorage.removeItem(
+	    "activeWallpaperImage"
+	);
 
         document
             .querySelectorAll(
